@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flask Practice</title>
+</head>
+<body>
+    <h1>Task List</h1>
+    <ul id="task-list"></ul>
+    
+    <input type="text" id="taskInput" placeholder="New task...">
+    <button onclick="addTask()">Add Task</button>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:8080/tasks';
+
+        // Fetch and display tasks
+        async function loadTasks() {
+            const res = await fetch(API_URL);
+            const data = await res.json();
+            const list = document.getElementById('task-list');
+            list.innerHTML = data.map(t => `
+                <li>
+                    ${t.title} 
+                    <button onclick="deleteTask(${t.id})">Delete</button>
+                </li>
+            `).join('');
+        }
+
+        // Send a POST request to add a task
+        async function addTask() {
+            const title = document.getElementById('taskInput').value;
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ title: title })
+            });
+            loadTasks();
+        }
+
+        // Send a DELETE request
+        async function deleteTask(id) {
+            await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            loadTasks();
+        }
+
+        loadTasks(); // Initial load
+    </script>
+</body>
+</html>
